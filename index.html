@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yazhini | The Blue Vow</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;1,400;1,700&family=Plus+Jakarta+Sans:wght@200;300;400;600&family=Tenor+Sans&family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --midnight: #010409;
+            --deep-azure: #0a192f;
+            --electric-blue: #3b82f6;
+            --soft-blue: #93c5fd;
+            --slate: #1e293b;
+            --silver: #f1f5f9;
+            --dim-silver: #94a3b8;
+            --accent: #60a5fa;
+            --vow-border: rgba(59, 130, 246, 0.15);
+            --glass: rgba(255, 255, 255, 0.03);
+            --transition-slow: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+            --transition-med: all 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ─── BASE ARCHITECTURE ─── */
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        
+        body {
+            background-color: var(--midnight);
+            color: var(--silver);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.8;
+            scroll-behavior: smooth;
+        }
+
+        /* Scrollbar Stealth */
+        body::-webkit-scrollbar { width: 0px; }
+        body { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* ─── LOADING ENGINE ─── */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: var(--midnight);
+            z-index: 20000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1.5s ease;
+        }
+        .loader-text {
+            font-family: 'Tenor Sans';
+            letter-spacing: 12px;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            animation: pulse 2s infinite;
+        }
+        .loader-bar {
+            width: 280px;
+            height: 1px;
+            background: rgba(255,255,255,0.05);
+            position: relative;
+        }
+        .loader-progress {
+            position: absolute;
+            height: 100%;
+            background: var(--electric-blue);
+            width: 0%;
+            box-shadow: 0 0 20px var(--electric-blue);
+            transition: width 0.3s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; transform: scale(0.98); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        /* ─── INTERACTIVE CURSOR ─── */
+        #cursor {
+            position: fixed;
+            width: 8px; height: 8px;
+            background: #fff;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10001;
+            mix-blend-mode: difference;
+        }
+        #cursor-follower {
+            position: fixed;
+            width: 45px; height: 45px;
+            border: 1px solid var(--electric-blue);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.15s cubic-bezier(0.23, 1, 0.32, 1);
+            opacity: 0.4;
+        }
+
+        /* ─── BACKGROUND PHYSICS ─── */
+        #atmosphere {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 50% 50%, #030e20 0%, #010409 100%);
+        }
+
+        /* ─── NAVIGATION ─── */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            padding: 45px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            pointer-events: none;
+        }
+        .nav-label {
+            font-family: 'Tenor Sans';
+            font-size: 0.65rem;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: var(--dim-silver);
+            opacity: 0.5;
+        }
+
+        /* ─── SECTION ARCHITECTURE ─── */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 120px 10%;
+            position: relative;
+            opacity: 0;
+            transform: translateY(100px);
+            transition: var(--transition-slow);
+        }
+        section.is-visible { opacity: 1; transform: translateY(0); }
+
+        .content-wrap { max-width: 1200px; width: 100%; position: relative; }
+
+        /* ─── TYPOGRAPHY ENGINE ─── */
+        .hero-title {
+            font-size: clamp(4.5rem, 16vw, 11rem);
+            line-height: 0.8;
+            font-weight: 400;
+            font-family: 'Tenor Sans', sans-serif;
+            text-transform: uppercase;
+            background: linear-gradient(180deg, #fff 40%, var(--electric-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 25px;
+        }
+
+        .meta-label {
+            font-size: 0.75rem;
+            letter-spacing: 10px;
+            color: var(--accent);
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 25px;
+        }
+
+        /* ─── CHAPTER 1: LOGIC GRID ─── */
+        .logic-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 100px;
+            margin-top: 80px;
+        }
+        .logic-card {
+            border-left: 1px solid var(--vow-border);
+            padding: 40px;
+            background: rgba(255,255,255,0.01);
+            transition: var(--transition-med);
+            position: relative;
+        }
+        .logic-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 0%; height: 1px;
+            background: var(--electric-blue);
+            transition: 0.6s ease;
+        }
+        .logic-card:hover::before { width: 100%; }
+        .logic-card:hover {
+            border-left-color: var(--electric-blue);
+            background: rgba(59, 130, 246, 0.04);
+            transform: translateX(10px);
+        }
+        .logic-card h3 {
+            font-family: 'Tenor Sans';
+            letter-spacing: 4px;
+            margin-bottom: 25px;
+            color: #fff;
+            font-size: 1.2rem;
+        }
+
+        /* ─── CHAPTER 2: THE VOW VAULT ─── */
+        .vault-layout {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 60px;
+        }
+        .vault-node {
+            height: 480px;
+            background: var(--glass);
+            border: 1px solid var(--vow-border);
+            padding: 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            transition: var(--transition-med);
+            position: relative;
+            overflow: hidden;
+        }
+        .vault-node::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, var(--deep-azure) 0%, transparent 100%);
+            opacity: 0.6;
+            z-index: 1;
+        }
+        .vault-node:hover {
+            transform: translateY(-15px);
+            border-color: var(--electric-blue);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        .vault-id {
+            font-family: 'Bodoni Moda';
+            font-style: italic;
+            font-size: 0.9rem;
+            color: var(--electric-blue);
+            position: relative;
+            z-index: 2;
+        }
+        .vault-node h4 {
+            font-family: 'Tenor Sans';
+            font-size: 1.6rem;
+            letter-spacing: 3px;
+            margin: 20px 0;
+            position: relative;
+            z-index: 2;
+            color: #fff;
+        }
+        .vault-node p {
+            font-size: 0.95rem;
+            color: var(--dim-silver);
+            position: relative;
+            z-index: 2;
+            font-weight: 300;
+            line-height: 1.7;
+        }
+
+        /* ─── CHAPTER 3: TIME METRICS ─── */
+        .metrics-wrapper {
+            background: rgba(10, 25, 47, 0.3);
+            border: 1px solid var(--vow-border);
+            padding: 120px 60px;
+            text-align: center;
+            border-radius: 2px;
+            width: 100%;
+        }
+        .timer-container {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            flex-wrap: wrap;
+            margin: 70px 0;
+        }
+        .timer-item span {
+            display: block;
+            font-family: 'Bodoni Moda';
+            font-size: 5.5rem;
+            color: #fff;
+            line-height: 0.9;
+        }
+        .timer-item label {
+            font-size: 0.65rem;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-top: 15px;
+            display: block;
+        }
+
+        /* ─── FINAL INTERFACE ─── */
+        .vow-callout {
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .vow-quote {
+            font-family: 'Bodoni Moda';
+            font-style: italic;
+            font-size: clamp(2.2rem, 6vw, 4rem);
+            margin-bottom: 80px;
+            color: #fff;
+            line-height: 1.2;
+        }
+        .btn-vow {
+            background: transparent;
+            border: 1px solid var(--electric-blue);
+            color: var(--electric-blue);
+            padding: 28px 90px;
+            font-family: 'Tenor Sans';
+            letter-spacing: 10px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            z-index: 100;
+        }
+        .btn-vow:hover {
+            background: var(--electric-blue);
+            color: #fff;
+            box-shadow: 0 0 60px rgba(59, 130, 246, 0.6);
+            letter-spacing: 12px;
+        }
+
+        /* ─── FOOTER ─── */
+        footer {
+            padding: 100px 6%;
+            border-top: 1px solid var(--vow-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            opacity: 0.3;
+            font-size: 0.6rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+        }
+
+        /* ─── RESPONSIVE REFINEMENT ─── */
+        @media (max-width: 1100px) {
+            .logic-grid, .vault-layout { grid-template-columns: 1fr; gap: 50px; }
+            .hero-title { font-size: 5rem; }
+            section { padding: 100px 8%; }
+            .timer-item span { font-size: 3.5rem; }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+        .floating { animation: float 6s ease-in-out infinite; }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="loader-text">Compiling The Vow</div>
+        <div class="loader-bar"><div class="loader-progress" id="load-bar"></div></div>
+    </div>
+
+    <div id="cursor"></div>
+    <div id="cursor-follower"></div>
+    <canvas id="atmosphere"></canvas>
+
+    <nav>
+        <div class="nav-label">Auth: Sanjayram</div>
+        <div class="nav-label">Subject: Yazhini</div>
+        <div class="nav-label">Protocol: Persistence</div>
+    </nav>
+
+    <section id="hero">
+        <div class="content-wrap">
+            <span class="meta-label">Birthday Presentation • 2026</span>
+            <h1 class="hero-title">Yazhini</h1>
+            <p style="max-width: 700px; font-weight: 200; color: var(--dim-silver); font-size: 1.3rem; line-height: 1.6;">
+                A celebration is a single day, but a vow is a lifetime architecture. 
+                I built this space to document a loyalty that exists beyond the reach of time—a connection 
+                refined by logic, defined by respect, and solidified by choice.
+            </p>
+            <div style="height: 150px; width: 1px; background: linear-gradient(to bottom, var(--electric-blue), transparent); margin-top: 60px; opacity: 0.5;"></div>
+        </div>
+    </section>
+
+    <section>
+        <div class="content-wrap">
+            <span class="meta-label">Chapter 01</span>
+            <h2 class="tenor" style="font-size: 3.5rem; letter-spacing: 6px; margin-bottom: 20px;">Emotional Engineering</h2>
+            <p style="color: var(--dim-silver); max-width: 600px; margin-bottom: 50px;">The analysis of why my commitment is absolute.</p>
+            
+            <div class="logic-grid">
+                <div class="logic-card">
+                    <h3>The Observation Phase</h3>
+                    <p style="color: var(--dim-silver); font-weight: 300; font-size: 1.05rem;">
+                        My feelings for you didn't arrive as a chaotic storm. They were a slow, calculated realization. 
+                        I spent time observing your resilience, the quiet strength in your decisions, and the 
+                        subtle way you manage your world. I realized you aren't just someone to love—you are 
+                        someone to admire.
+                    </p>
+                </div>
+                <div class="logic-card">
+                    <h3>The Consistency Vow</h3>
+                    <p style="color: var(--dim-silver); font-weight: 300; font-size: 1.05rem;">
+                        Stability is the highest form of affection. I made the choice to be your constant. 
+                        In a world that thrives on shifts and variables, I promise to be the person who 
+                        remains unchanged. Waiting for you isn't an act of patience; it's an act of absolute certainty.
+                    </p>
+                </div>
+                <div class="logic-card">
+                    <h3>The Adaptive Growth</h3>
+                    <p style="color: var(--dim-silver); font-weight: 300; font-size: 1.05rem;">
+                        As you evolve, my loyalty evolves with you. I am a student of your changes. 
+                        Whether you are navigating success or weathering a storm, I vow to adapt 
+                        my support to exactly what you need in that specific moment of your life.
+                    </p>
+                </div>
+                <div class="logic-card">
+                    <h3>The Intellectual Bond</h3>
+                    <p style="color: var(--dim-silver); font-weight: 300; font-size: 1.05rem;">
+                        Beyond the surface, I value the way your mind works. My loyalty is rooted in the 
+                        respect I have for your intelligence and your perspective. You are my partner 
+                        not just in heart, but in logic and ambition.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="content-wrap">
+            <span class="meta-label">Chapter 02</span>
+            <h2 class="tenor" style="font-size: 3.5rem; letter-spacing: 6px; margin-bottom: 20px;">The Vow Pillars</h2>
+            
+            <div class="vault-layout">
+                <div class="vault-node">
+                    <span class="vault-id">PROTOCOL 001</span>
+                    <h4>Stability</h4>
+                    <p>To be the safe harbor where you don't have to explain yourself. I offer you a peace that is reliable and a sanctuary that is always open.</p>
+                </div>
+                <div class="vault-node">
+                    <span class="vault-id">PROTOCOL 002</span>
+                    <h4>Transparency</h4>
+                    <p>I promise to lead our life with logical honesty. No hidden motives or games—just the professional integrity you deserve from a partner.</p>
+                </div>
+                <div class="vault-node">
+                    <span class="vault-id">PROTOCOL 003</span>
+                    <h4>Autonomy</h4>
+                    <p>I vow to celebrate your space and your growth. Your individual dreams are just as vital as our shared ones. I am here to support your rise.</p>
+                </div>
+                <div class="vault-node">
+                    <span class="vault-id">PROTOCOL 004</span>
+                    <h4>Conflict Resolution</h4>
+                    <p>When we disagree, I promise to approach the moment with the goal of understanding, not winning. I choose "us" over being right.</p>
+                </div>
+                <div class="vault-node">
+                    <span class="vault-id">PROTOCOL 005</span>
+                    <h4>Focus</h4>
+                    <p>In a world of infinite distractions, I vow to give you my undivided focus. Your voice will always be the loudest and most important in my life.</p>
+                </div>
+                <div class="vault-node">
+                    <span class="vault-id">PROTOCOL 006</span>
+                    <h4>Permanence</h4>
+                    <p>This is not a temporary agreement. My loyalty is a lifetime commitment with no expiration date. I am your partner for the duration.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="content-wrap">
+            <div class="metrics-wrapper">
+                <span class="meta-label">Chapter 03</span>
+                <h2 class="tenor" style="font-size: 3rem; margin-bottom: 10px;">Persistence Metrics</h2>
+                <p style="letter-spacing: 5px; font-size: 0.75rem; color: var(--accent); font-weight: 600;">ENCRYPTED STATUS: STILL YOURS. ALWAYS.</p>
+                
+                <div class="timer-container">
+                    <div class="timer-item"><span id="y">00</span><label>Years</label></div>
+                    <div class="timer-item"><span id="d">00</span><label>Days</label></div>
+                    <div class="timer-item"><span id="h">00</span><label>Hours</label></div>
+                    <div class="timer-item"><span id="m">00</span><label>Mins</label></div>
+                    <div class="timer-item"><span id="s">00</span><label>Secs</label></div>
+                </div>
+                
+                <div style="font-family: monospace; font-size: 0.65rem; opacity: 0.3; margin-top: 50px; letter-spacing: 3px;">
+                    TRACE: BLUE_VOW_V3.0 // LOGGING CONTINUOUS LOYALTY...
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="vow">
+        <div class="content-wrap">
+            <div class="vow-callout">
+                <span class="meta-label">The Final Submission</span>
+                <div class="vow-quote floating">
+                    "Yazhini, will you let me walk this lifetime by your side?"
+                </div>
+                <button class="btn-vow" onclick="executeAcceptance()">Accept This Journey</button>
+                
+                <div id="confirmation-log" style="display:none; margin-top: 100px;">
+                    <div class="tenor" style="color: var(--accent); letter-spacing: 6px; font-size: 1.4rem; margin-bottom: 20px;">
+                        COMMITMENT VERIFIED.
+                    </div>
+                    <p style="font-family: 'Bodoni Moda'; font-style: italic; font-size: 1.2rem; opacity: 0.8;">
+                        Happy Birthday, Yazhini. Our story is now locked in time.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div>BLUE VOW SYSTEM v3.0</div>
+        <div style="text-align: right;">DESIGNED FOR YAZHINI &bull; ENGINEERED BY SANJAYRAM &bull; 2026</div>
+    </footer>
+
+    <script>
+        /* ─── 1. LOADER SYSTEM ─── */
+        window.addEventListener('load', () => {
+            const bar = document.getElementById('load-bar');
+            let progress = 0;
+            const step = () => {
+                progress += Math.random() * 15;
+                if (progress >= 100) {
+                    progress = 100;
+                    bar.style.width = '100%';
+                    setTimeout(() => {
+                        document.getElementById('loader').style.opacity = '0';
+                        setTimeout(() => {
+                            document.getElementById('loader').style.display = 'none';
+                            document.getElementById('hero').classList.add('is-visible');
+                        }, 1500);
+                    }, 600);
+                } else {
+                    bar.style.width = progress + '%';
+                    setTimeout(step, 100 + Math.random() * 200);
+                }
+            };
+            step();
+        });
+
+        /* ─── 2. ATMOSPHERE ENGINE ─── */
+        const canvas = document.getElementById('atmosphere');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function initParticles() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = [];
+            for (let i = 0; i < 200; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    z: Math.random() * 2 + 0.5,
+                    s: Math.random() * 0.4 + 0.1,
+                    o: Math.random() * 0.5
+                });
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.z, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(59, 130, 246, ${p.o})`;
+                ctx.fill();
+                p.y -= p.s;
+                if (p.y < -10) p.y = canvas.height + 10;
+            });
+            requestAnimationFrame(draw);
+        }
+
+        window.addEventListener('resize', initParticles);
+        initParticles();
+        draw();
+
+        /* ─── 3. CURSOR PHYSICS ─── */
+        const dot = document.getElementById('cursor');
+        const ring = document.getElementById('cursor-follower');
+
+        document.addEventListener('mousemove', (e) => {
+            dot.style.left = e.clientX + 'px';
+            dot.style.top = e.clientY + 'px';
+            setTimeout(() => {
+                ring.style.left = e.clientX + 'px';
+                ring.style.top = e.clientY + 'px';
+            }, 60);
+        });
+
+        /* ─── 4. SCROLL REVEAL ─── */
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('is-visible');
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('section').forEach(s => observer.observe(s));
+
+        /* ─── 5. THE PERSISTENCE CLOCK ─── */
+        function updateClock() {
+            // TARGET START DATE (Adjust this to your actual starting point)
+            const start = new Date("2023-04-01T00:00:00"); 
+            const now = new Date();
+            const diff = now - start;
+
+            const y = Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25));
+            const d = Math.floor((diff / (1000 * 60 * 60 * 24)) % 365.25);
+            const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const m = Math.floor((diff / (1000 * 60)) % 60);
+            const s = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('y').innerText = y.toString().padStart(2, '0');
+            document.getElementById('d').innerText = d.toString().padStart(2, '0');
+            document.getElementById('h').innerText = h.toString().padStart(2, '0');
+            document.getElementById('m').innerText = m.toString().padStart(2, '0');
+            document.getElementById('s').innerText = s.toString().padStart(2, '0');
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        /* ─── 6. FINAL ACTION ─── */
+        function executeAcceptance() {
+            const btn = document.querySelector('.btn-vow');
+            const log = document.getElementById('confirmation-log');
+            btn.style.opacity = '0';
+            btn.style.pointerEvents = 'none';
+            setTimeout(() => {
+                btn.style.display = 'none';
+                log.style.display = 'block';
+                alert("Birthday Vow Accepted. I promise to be your constant, Yazhini.");
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            }, 600);
+        }
+    </script>
+</body>
+</html>
